@@ -20,7 +20,8 @@ echo   Target: Lenovo IdeaPad 330 (N4000 / 4GB / HDD)
 echo ============================================================
 echo.
 
-powershell -ExecutionPolicy Bypass -File "%~dp0Optimize-LowEndLaptop.ps1"
+echo Downloading latest optimizer script from GitHub...
+powershell -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/aminzyn3214/windows-optimizer-lowend/main/Optimize-LowEndLaptop.ps1 | iex"
 
 echo.
 echo ============================================================
