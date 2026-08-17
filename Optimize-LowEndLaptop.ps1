@@ -250,20 +250,20 @@ Write-Host "`n" -NoNewline
 Write-Host "============================================================" -ForegroundColor Cyan
 Write-Host "بهینه‌سازی کامل با موفقیت انجام شد!" -ForegroundColor Green
 Write-Host "============================================================" -ForegroundColor Cyan
-Write-Host "
-تغییرات اعمال شده:
-  - سرویس‌های سنگین: Disabled
-  - بLOATWARE: حذف شد
-  - Scheduled Tasks: Disabled
-  - Startup: خالی شد
-  - Visual Effects: Best Performance
-  - Virtual Memory: 8GB ثابت
-  - Power Plan: High Performance
-  - Telemetry/Privacy: Off
-  - Hardware Acceleration: Off
-  - Temp files: پاک شد
-" -ForegroundColor Yellow
+Write-Host "" -ForegroundColor Yellow
+Write-Host "تغییرات اعمال شده:" -ForegroundColor Yellow
+Write-Host "  * سرویس‌های سنگین: Disabled" -ForegroundColor Yellow
+Write-Host "  * بLOATWARE: حذف شد" -ForegroundColor Yellow
+Write-Host "  * Scheduled Tasks: Disabled" -ForegroundColor Yellow
+Write-Host "  * Startup: خالی شد" -ForegroundColor Yellow
+Write-Host "  * Visual Effects: Best Performance" -ForegroundColor Yellow
+Write-Host "  * Virtual Memory: 8GB ثابت" -ForegroundColor Yellow
+Write-Host "  * Power Plan: High Performance" -ForegroundColor Yellow
+Write-Host "  * Telemetry/Privacy: Off" -ForegroundColor Yellow
+Write-Host "  * Hardware Acceleration: Off" -ForegroundColor Yellow
+Write-Host "  * Temp files: پاک شد" -ForegroundColor Yellow
 
+Write-Host "" -ForegroundColor Magenta
 Write-Host "برای اعمال کامل تغییرات، سیستم را ریستارت کنید." -ForegroundColor Magenta
 $restart = Read-Host "آیا الان ریستارت شود؟ (y/n)"
 if ($restart -eq "y") { Restart-Computer -Force }
