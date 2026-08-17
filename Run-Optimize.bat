@@ -21,7 +21,30 @@ echo ============================================================
 echo.
 
 echo Downloading latest optimizer script from GitHub...
-powershell -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/aminzyn3214/windows-optimizer-lowend/main/Optimize-LowEndLaptop.ps1 | iex"
+set "SCRIPT_URL=https://raw.githubusercontent.com/aminzyn3214/windows-optimizer-lowend/main/Optimize-LowEndLaptop.ps1"
+set "TMP_PS1=%TEMP%\Optimize-LowEndLaptop_%RANDOM%.ps1"
+
+powershell -ExecutionPolicy Bypass -Command "Invoke-WebRequest -Uri '%SCRIPT_URL%' -OutFile '%TMP_PS1%' -UseBasicParsing"
+if errorlevel 1 (
+    echo [ERROR] Failed to download script.
+    pause
+    exit /b 1
+)
+
+echo Running optimizer...
+powershell -ExecutionPolicy Bypass -File "%TMP_PS1%"
+
+if errorlevel 1 (
+    echo.
+    echo [ERROR] Script execution failed.
+) else (
+    echo.
+    echo ============================================================
+    echo Optimization completed successfully!
+    echo ============================================================
+)
+
+del "%TMP_PS1%" 2>nul
 
 echo.
 echo ============================================================
