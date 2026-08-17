@@ -18,21 +18,21 @@
 # ۰. پیش‌نیازها و بررسی ادمین
 # --------------------------------------------------
 if (-NOT ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole] "Administrator")) {
-    Write-Error "❌ لطفاً PowerShell را به عنوان Administrator اجرا کنید."
+    Write-Error "لطفا PowerShell را به عنوان Administrator اجرا کنید."
     exit 1
 }
 
 $ErrorActionPreference = "Stop"
-Write-Host "🔧 شروع بهینه‌سازی برای Lenovo IdeaPad 330 (N4000/4GB/HDD)..." -ForegroundColor Cyan
+Write-Host "شروع بهینه‌سازی برای Lenovo IdeaPad 330 (N4000/4GB/HDD)..." -ForegroundColor Cyan
 
 # --------------------------------------------------
 # ۱. ایجاد Restore Point (ایمنی)
 # --------------------------------------------------
 try {
     Checkpoint-Computer -Description "Pre_Optimization_$(Get-Date -Format 'yyyyMMdd_HHmm')" -RestorePointType "MODIFY_SETTINGS"
-    Write-Host "✅ Restore Point ایجاد شد." -ForegroundColor Green
+    Write-Host "Restore Point ایجاد شد." -ForegroundColor Green
 } catch {
-    Write-Warning "⚠️ ایجاد Restore Point ناموفق (احتمالا غیرفعال است): $_"
+    Write-Warning "ایجاد Restore Point ناموفق (احتمالا غیرفعال است): $_"
 }
 
 # --------------------------------------------------
@@ -45,34 +45,34 @@ $HeavyServices = @(
     "XboxGipSvc", "XboxNetApiSvc", "GameDVR", "WerSvc", "wcncsvc", "Spooler"
 )
 
-Write-Host "`n🔧 غیرفعال‌سازی سرویس‌های سنگین..." -ForegroundColor Yellow
+Write-Host "`nغیرفعال‌سازی سرویس‌های سنگین..." -ForegroundColor Yellow
 foreach ($svc in $HeavyServices) {
     try {
         Set-Service -Name $svc -StartupType Disabled -ErrorAction SilentlyContinue
         Stop-Service -Name $svc -Force -ErrorAction SilentlyContinue
-        Write-Host "  ✅ $svc"
-    } catch { Write-Host "  ⚠️ $svc (خطا: $_)" }
+        Write-Host "  ok $svc"
+    } catch { Write-Host "  skip $svc" }
 }
 
 # --------------------------------------------------
 # ۳. حذف بLOATWARE (Appx Packages)
 # --------------------------------------------------
-Write-Host "`n🗑️ حذف برنامه‌های پیش‌فرض غیرضروری..." -ForegroundColor Yellow
+Write-Host "`nحذف برنامه‌های پیش‌فرض غیرضروری..." -ForegroundColor Yellow
 $BloatPackages = @(
     "*3dbuilder*", "*bing*", "*zune*", "*xbox*", "*maps*", "*people*",
     "*onedrive*", "*cortana*", "*microsoftedge*", "*officehub*",
     "*solitaire*", "*microsoft.mspaint*", "*photos*", "*soundrecorder*",
     "*voice*", "*alarms*", "*calculator*", "*calendar*", "*mail*",
     "*messaging*", "*onenote*", "*sticky*", "*tips*", "*weather*",
-    "*news*", "*sports*", "*money*", "*bing*", "*skype*", "*teams*",
-    "*mixedreality*", "*holographic*", "*webp*", "*heif*", "*pdf*",
-    "*store*", "*wallet*", "*feedback*", "*hub*", "*contactsupport*"
+    "*news*", "*sports*", "*money*", "*skype*", "*teams*",
+    "*mixedreality*", "*holographic*", "*store*", "*wallet*", "*feedback*",
+    "*hub*", "*contactsupport*"
 )
 
 foreach ($pkg in $BloatPackages) {
     Get-AppxPackage -AllUsers $pkg -ErrorAction SilentlyContinue |
     Remove-AppxPackage -AllUsers -ErrorAction SilentlyContinue |
-    ForEach-Object { Write-Host "  ✅ حذف شد: $($_.PackageFullName)" }
+    ForEach-Object { Write-Host "  removed: $($_.PackageFullName)" }
 }
 
 $ProvPackages = @(
@@ -92,13 +92,13 @@ $ProvPackages = @(
 foreach ($pp in $ProvPackages) {
     Get-AppxProvisionedPackage -Online | Where-Object DisplayName -eq $pp |
     Remove-AppxProvisionedPackage -Online -ErrorAction SilentlyContinue |
-    ForEach-Object { Write-Host "  ✅ Provisioned حذف شد: $pp" }
+    ForEach-Object { Write-Host "  provisioned removed: $pp" }
 }
 
 # --------------------------------------------------
 # ۴. وظایف زمان‌بندی سنگین → Disabled
 # --------------------------------------------------
-Write-Host "`n⏰ غیرفعال‌سازی Scheduled Tasks سنگین..." -ForegroundColor Yellow
+Write-Host "`nغیرفعال‌سازی Scheduled Tasks سنگین..." -ForegroundColor Yellow
 $HeavyTasks = @(
     "\Microsoft\Windows\Application Experience\Microsoft Compatibility Appraiser",
     "\Microsoft\Windows\Application Experience\ProgramDataUpdater",
@@ -135,14 +135,14 @@ $HeavyTasks = @(
 foreach ($task in $HeavyTasks) {
     try {
         Disable-ScheduledTask -TaskPath (Split-Path $task) -TaskName (Split-Path $task -Leaf) -ErrorAction SilentlyContinue
-        Write-Host "  ✅ $task"
+        Write-Host "  disabled: $task"
     } catch { }
 }
 
 # --------------------------------------------------
 # ۵. استارتاپ‌ها → Disable (Registry)
 # --------------------------------------------------
-Write-Host "`n🚀 غیرفعال‌سازی استارتاپ‌های غیرضروری..." -ForegroundColor Yellow
+Write-Host "`nغیرفعال‌سازی استارتاپ‌های غیرضروری..." -ForegroundColor Yellow
 $StartupPaths = @(
     "HKCU:\Software\Microsoft\Windows\CurrentVersion\Run",
     "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Run",
@@ -162,7 +162,7 @@ foreach ($path in $StartupPaths) {
 # --------------------------------------------------
 # ۶. Visual Effects → Best Performance
 # --------------------------------------------------
-Write-Host "`n🎨 تنظیم Visual Effects روی Best Performance..." -ForegroundColor Yellow
+Write-Host "`nتنظیم Visual Effects روی Best Performance..." -ForegroundColor Yellow
 $RegPath = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\VisualEffects"
 if (-not (Test-Path $RegPath)) { New-Item -Path $RegPath -Force | Out-Null }
 Set-ItemProperty -Path $RegPath -Name "VisualFXSetting" -Value 2 -Type DWord -Force
@@ -173,7 +173,7 @@ Set-ItemProperty -Path $SysReg -Name "VisualFXSetting" -Value 2 -Type DWord -For
 # --------------------------------------------------
 # ۷. Virtual Memory → Fixed 8GB
 # --------------------------------------------------
-Write-Host "`n💾 تنظیم Virtual Memory روی 8GB ثابت..." -ForegroundColor Yellow
+Write-Host "`nتنظیم Virtual Memory روی 8GB ثابت..." -ForegroundColor Yellow
 $PageFile = Get-CimInstance -Class Win32_PageFileSetting
 if ($PageFile) { $PageFile | ForEach-Object { $_.Delete() } }
 New-CimInstance -Class Win32_PageFileSetting -Property @{
@@ -181,23 +181,23 @@ New-CimInstance -Class Win32_PageFileSetting -Property @{
     InitialSize = 8192
     MaximumSize = 8192
 } -ErrorAction SilentlyContinue
-Write-Host "  ✅ Pagefile 8GB روی C:\ تنظیم شد."
+Write-Host "  Pagefile 8GB تنظیم شد."
 
 # --------------------------------------------------
 # ۸. Power Plan → High Performance
 # --------------------------------------------------
-Write-Host "`n⚡ تنظیم Power Plan روی High Performance..." -ForegroundColor Yellow
+Write-Host "`nتنظیم Power Plan روی High Performance..." -ForegroundColor Yellow
 powercfg -setactive 8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c
 powercfg -change -monitor-timeout-ac 0
 powercfg -change -disk-timeout-ac 0
 powercfg -change -standby-timeout-ac 0
 powercfg -change -hibernate-timeout-ac 0
-Write-Host "  ✅ High Performance فعال شد، Sleep/Hibernate غیرفعال شد."
+Write-Host "  High Performance فعال شد، Sleep/Hibernate غیرفعال شد."
 
 # --------------------------------------------------
 # ۹. حریم خصوصی و Telemetry → Off
 # --------------------------------------------------
-Write-Host "`n🔒 غیرفعال‌سازی Telemetry و حریم خصوصی..." -ForegroundColor Yellow
+Write-Host "`nغیرفعال‌سازی Telemetry و حریم خصوصی..." -ForegroundColor Yellow
 $PrivacyReg = @(
     "HKLM:\SOFTWARE\Policies\Microsoft\Windows\DataCollection" = @{ "AllowTelemetry" = 0; "DoNotShowFeedbackNotifications" = 1 }
     "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\DataCollection" = @{ "AllowTelemetry" = 0 }
@@ -212,12 +212,12 @@ foreach ($kvp in $PrivacyReg.GetEnumerator()) {
         Set-ItemProperty -Path $path -Name $prop.Key -Value $prop.Value -Type DWord -Force
     }
 }
-Write-Host "  ✅ Telemetry و Privacy غیرفعال شد."
+Write-Host "  Telemetry و Privacy غیرفعال شد."
 
 # --------------------------------------------------
 # ۱۰. Hardware Acceleration Off برای مرورگرها
 # --------------------------------------------------
-Write-Host "`n🌐 غیرفعال‌سازی Hardware Acceleration (Edge/Chrome)..." -ForegroundColor Yellow
+Write-Host "`nغیرفعال‌سازی Hardware Acceleration (Edge/Chrome)..." -ForegroundColor Yellow
 $BrowserReg = @(
     "HKCU:\Software\Microsoft\Edge\Main" = @{ "HardwareAccelerationModeEnabled" = 0 }
     "HKCU:\Software\Google\Chrome\Main" = @{ "HardwareAccelerationModeEnabled" = 0 }
@@ -230,40 +230,40 @@ foreach ($kvp in $BrowserReg.GetEnumerator()) {
         Set-ItemProperty -Path $kvp.Key -Name $prop.Key -Value $prop.Value -Type DWord -Force
     }
 }
-Write-Host "  ✅ Hardware Acceleration غیرفعال شد."
+Write-Host "  Hardware Acceleration غیرفعال شد."
 
 # --------------------------------------------------
 # ۱۱. پاکسازی موقت‌ها
 # --------------------------------------------------
-Write-Host "`n🧹 پاکسازی فایل‌های موقت..." -ForegroundColor Yellow
+Write-Host "`nپاکسازی فایل‌های موقت..." -ForegroundColor Yellow
 $TempPaths = @("$env:TEMP", "$env:WINDIR\Temp", "$env:LOCALAPPDATA\Microsoft\Windows\INetCache")
 foreach ($tp in $TempPaths) {
     if (Test-Path $tp) { Remove-Item -Path "$tp\*" -Recurse -Force -ErrorAction SilentlyContinue }
 }
 cleanmgr /sagerun:1 2>$null
-Write-Host "  ✅ فایل‌های موقت پاک شدند."
+Write-Host "  فایل‌های موقت پاک شدند."
 
 # --------------------------------------------------
 # ۱۲. نمایش خلاصه و درخواست ریستارت
 # --------------------------------------------------
 Write-Host "`n" -NoNewline
-Write-Host "═══════════════════════════════════════" -ForegroundColor Cyan
-Write-Host "✅  بهینه‌سازی کامل با موفقیت انجام شد!" -ForegroundColor Green
-Write-Host "═══════════════════════════════════════" -ForegroundColor Cyan
+Write-Host "============================================================" -ForegroundColor Cyan
+Write-Host "بهینه‌سازی کامل با موفقیت انجام شد!" -ForegroundColor Green
+Write-Host "============================================================" -ForegroundColor Cyan
 Write-Host "
-📋 تغییرات اعمال شده:
-  • سرویس‌های سنگین: Disabled
-  • بLOATWARE: حذف شد
-  • Scheduled Tasks: Disabled
-  • Startup: خالی شد
-  • Visual Effects: Best Performance
-  • Virtual Memory: 8GB ثابت
-  • Power Plan: High Performance
-  • Telemetry/Privacy: Off
-  • Hardware Acceleration: Off
-  • Temp files: پاک شد
+تغییرات اعمال شده:
+  - سرویس‌های سنگین: Disabled
+  - بLOATWARE: حذف شد
+  - Scheduled Tasks: Disabled
+  - Startup: خالی شد
+  - Visual Effects: Best Performance
+  - Virtual Memory: 8GB ثابت
+  - Power Plan: High Performance
+  - Telemetry/Privacy: Off
+  - Hardware Acceleration: Off
+  - Temp files: پاک شد
 " -ForegroundColor Yellow
 
-Write-Host "🔄 برای اعمال کامل تغییرات، سیستم را ریستارت کنید." -ForegroundColor Magenta
+Write-Host "برای اعمال کامل تغییرات، سیستم را ریستارت کنید." -ForegroundColor Magenta
 $restart = Read-Host "آیا الان ریستارت شود؟ (y/n)"
-if ($restart -eq 'y') { Restart-Computer -Force }
+if ($restart -eq "y") { Restart-Computer -Force }
